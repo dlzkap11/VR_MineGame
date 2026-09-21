@@ -30,6 +30,7 @@ public class MenuSummoner : MonoBehaviour
 
         toggleAction.action.Enable();
         toggleAction.action.performed += OnTogglePressed;
+        PlaceInFrontOfUser();
     }
     private void OnDisable()
     {
@@ -50,8 +51,6 @@ public class MenuSummoner : MonoBehaviour
     {
         if (menuRoot == null)
             return;
-
-        PlaceInFrontOfUser();
         menuRoot.SetActive(!menuRoot.activeSelf);
     }
 
