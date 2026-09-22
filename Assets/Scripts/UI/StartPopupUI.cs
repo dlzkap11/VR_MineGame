@@ -1,17 +1,16 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public class MenuUI : MonoBehaviour
+public class StartPopupUI : PopupUI
 {
     [SerializeField] Button button;
 
     private void Start()
     {
         button.onClick.AddListener(Closed);
+        UIManager.Instance.PlaceInFrontOfUser(gameObject);
     }
 
-    public void Closed()
-    {
-        gameObject.SetActive(false);
-    }
+
+
 }

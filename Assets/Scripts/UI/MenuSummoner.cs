@@ -5,18 +5,10 @@ public class MenuSummoner : MonoBehaviour
 {
     [SerializeField] private InputActionProperty toggleAction;
     [SerializeField] private GameObject menuRoot;
-    [SerializeField] private Transform cameraTransform;
-    [SerializeField] private float distance;
-    [SerializeField] private float heightOffset;
     [SerializeField] private bool startHidden;
 
     private void Awake()
     {
-        if(cameraTransform == null && Camera.main != null)
-        {
-            cameraTransform = Camera.main.transform;
-        }
-
         if(menuRoot != null)
         {
             menuRoot.SetActive(!startHidden);
@@ -30,7 +22,7 @@ public class MenuSummoner : MonoBehaviour
 
         toggleAction.action.Enable();
         toggleAction.action.performed += OnTogglePressed;
-        PlaceInFrontOfUser();
+        
     }
     private void OnDisable()
     {
@@ -51,26 +43,11 @@ public class MenuSummoner : MonoBehaviour
     {
         if (menuRoot == null)
             return;
-        menuRoot.SetActive(!menuRoot.activeSelf);
+
+        bool show = !menuRoot.activeSelf;
+        
+        if (show)
+            UIManager.Instance.PlaceInFrontOfUser(menuRoot);
+        menuRoot.SetActive(show);
     }
-
-    private void PlaceInFrontOfUser()
-    {
-        if (cameraTransform == null)
-            return;
-
-        Vector3 forward = cameraTransform.forward;
-
-        forward.y = 0f;
-
-        if (forward.sqrMagnitude < 0.001f)
-            return;
-
-        forward.Normalize();
-
-        menuRoot.transform.position = cameraTransform.position + forward * distance + Vector3.up * heightOffset;
-
-        menuRoot.transform.rotation = Quaternion.LookRotation(forward);
-    }
-
 }

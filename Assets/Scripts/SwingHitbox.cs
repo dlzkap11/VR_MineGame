@@ -8,8 +8,9 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 /// <summary>
 /// 잡은 물체를 휘두르는 속도에 따라 히트 콜라이더를 켜고 끄고, 켜진 동안 광석 타격을 처리한다.
 /// PickaxeTrigger 대신 사용한다. (콜라이더를 끄면 OnTriggerExit가 호출되지 않아 PickaxeTrigger의 hasEntered가 고착되기 때문)
+/// 곡괭이 날 자식 오브젝트(히트 콜라이더와 같은 GameObject)에 붙여야 다른 콜라이더의 트리거 이벤트를 받지 않는다.
+/// 이 오브젝트에는 Rigidbody를 두지 않는다. (부모 Rigidbody의 복합 콜라이더로 함께 움직여야 한다)
 /// </summary>
-[RequireComponent(typeof(XRGrabInteractable))]
 public class SwingHitbox : MonoBehaviour
 {
     [Header("References")]
@@ -32,7 +33,7 @@ public class SwingHitbox : MonoBehaviour
     [Header("Debug")]
     [SerializeField] private bool debugLog;
 
-    private XRGrabInteractable grabInteractable;
+    [SerializeField] private XRGrabInteractable grabInteractable;
     private XRBaseInputInteractor holder;
 
     private Vector3 lastTipPosition;
@@ -43,7 +44,15 @@ public class SwingHitbox : MonoBehaviour
 
     private void Awake()
     {
-        grabInteractable = GetComponent<XRGrabInteractable>();
+        if (grabInteractable == null)
+            grabInteractable = GetComponentInParent<XRGrabInteractable>();
+
+        if (grabInteractable == null)
+        {
+            Debug.LogError($"[SwingHitbox] {name}: 부모에서 XRGrabInteractable을 찾을 수 없습니다.");
+            enabled = false;
+            return;
+        }
 
         if (hitCollider == null)
         {
@@ -58,12 +67,18 @@ public class SwingHitbox : MonoBehaviour
 
     private void OnEnable()
     {
+        if (grabInteractable == null)
+            return;
+
         grabInteractable.selectEntered.AddListener(OnGrabbed);
         grabInteractable.selectExited.AddListener(OnReleased);
     }
 
     private void OnDisable()
     {
+        if (grabInteractable == null)
+            return;
+
         grabInteractable.selectEntered.RemoveListener(OnGrabbed);
         grabInteractable.selectExited.RemoveListener(OnReleased);
 
@@ -125,6 +140,7 @@ public class SwingHitbox : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        
         if (!hitCollider.enabled || !other.CompareTag(oreTag))
             return;
 
